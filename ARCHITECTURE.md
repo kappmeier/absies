@@ -14,8 +14,7 @@ Confirmed through brainstorming, recorded in
 [docs/adr/0004](docs/adr/0004-module-layout-and-ink-model.md):
 
 - `:app/` holds the Android application module: navigation and dependency injection.
-- `:core:ink/` holds the stroke model, the pen canvas, and a `Recognizer` port for later
-  handwriting recognition.
+- `:core:ink/` holds the stroke model and the pen canvas.
 - `:core:exercise/` holds the exercise flow and the cell grid.
 - `:feature:math/` provides exercise generation and the column arithmetic layout; math is the first
   subject module.
@@ -33,8 +32,8 @@ carries a label (an operand digit) shows that digit as a light gray background i
 the child can write over or next to it. Pen strokes are captured as an `Ink` object and stored per
 cell as colored layers, one per author (blue child, red correcting person), so corrections never
 overwrite the child's strokes. The first step ships
-without recognition: a person evaluates the answer. Recognition runs on-device later, behind the
-`Recognizer` port in `:core:ink/`, reading only the result field cells.
+without recognition: a person evaluates the answer. Recognition runs on-device later, reading only
+the result field cells.
 
 ## Decisions
 
