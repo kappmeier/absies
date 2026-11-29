@@ -31,6 +31,9 @@ fun InkCanvas(
         modifier = modifier.pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
+                // Track only the first pointer so a second finger (e.g. a palm resting
+                // on the screen) does not add points to the stroke.
+                val pointerId = down.id
                 val points = mutableListOf<Point>()
                 fun addPoint(x: Float, y: Float, t: Long) {
                     val clipped = clipToBounds(
@@ -46,27 +49,15 @@ fun InkCanvas(
                 }
                 addPoint(down.position.x, down.position.y, down.uptimeMillis)
 
-                // Use detectDragGestures pattern instead of awaitPointerEvent
-                var currentPosition = down.position
-                var currentTime = down.uptimeMillis
-
                 while (true) {
-                    // Wait for next event
                     val event = awaitPointerEvent()
-                    val changes = event.changes
-
-                    if (changes.any { it.pressed }) {
-                        // Continue tracking
-                        changes.forEach { change ->
-                            if (change.pressed) {
-                                currentPosition = change.position
-                                currentTime = change.uptimeMillis
-                                addPoint(currentPosition.x, currentPosition.y, currentTime)
-                            }
-                            change.consume()
-                        }
-                    } else {
-                        // All pointers are up - gesture complete
+                    val change = event.changes.firstOrNull { it.id == pointerId } ?: break
+                    if (change.pressed) {
+                        addPoint(change.position.x, change.position.y, change.uptimeMillis)
+                    }
+                    change.consume()
+                    if (!change.pressed) {
+                        // The tracked pointer went up - the gesture is complete.
                         if (points.size >= 2) {
                             val stroke = InkStroke(points.toList())
                             currentStroke = stroke
