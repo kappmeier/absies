@@ -74,6 +74,7 @@ fun ExerciseScreen(viewModel: ExerciseViewModel = hiltViewModel()) {
                 val cell = state.cells.first { it.id == selectedId }
                 EnlargedCellDialog(
                     label = cell.label,
+                    aspectRatio = (cell.right - cell.left) / (cell.bottom - cell.top),
                     layers = state.layersByCell[cell.id].orEmpty(),
                     penAuthor = state.penAuthor,
                     onPenAuthorSelected = { author -> viewModel.onPenAuthorSelected(author) },
@@ -175,6 +176,7 @@ private fun CellGrid(
 @Composable
 private fun EnlargedCellDialog(
     label: String,
+    aspectRatio: Float,
     layers: List<InkLayer>,
     penAuthor: PenAuthor,
     onPenAuthorSelected: (PenAuthor) -> Unit,
@@ -191,11 +193,16 @@ private fun EnlargedCellDialog(
         },
         text = {
             Column {
-                Box(Modifier.size(240.dp)) {
+                // Keep the cell's aspect ratio so strokes drawn here render undistorted
+                // when they are drawn into the grid cell later.
+                val maxSize = 240.dp
+                val boxWidth = if (aspectRatio >= 1f) maxSize else maxSize * aspectRatio
+                val boxHeight = if (aspectRatio >= 1f) maxSize / aspectRatio else maxSize
+                Box(Modifier.size(boxWidth, boxHeight)) {
                     if (label.isNotEmpty()) {
                         Text(
                             text = label,
-                            fontSize = 160.sp,
+                            fontSize = (min(boxWidth.value, boxHeight.value) * 0.6f).sp,
                             color = Color.LightGray,
                             modifier = Modifier.align(Alignment.Center),
                         )
