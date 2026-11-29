@@ -55,6 +55,9 @@ dependencies {
 
 configurations.all {
     resolutionStrategy {
+        // androidx.test.ext:junit:1.3.0 (androidTest) needs concurrent-futures 1.2.0,
+        // while androidx.core:core:1.17.0 constrains it to 1.0.0/1.1.0. Without this
+        // force the debugAndroidTestRuntimeClasspath fails to resolve.
         force("androidx.concurrent:concurrent-futures:1.2.0")
     }
 }
