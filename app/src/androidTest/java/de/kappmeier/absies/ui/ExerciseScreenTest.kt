@@ -1,8 +1,6 @@
 package de.kappmeier.absies.ui
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.test.assertCountAtLeast
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -59,7 +57,7 @@ class ExerciseScreenTest {
         composeRule.onNodeWithTag("cell-${operandCell.id.value}").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onAllNodesWithText(operandCell.label).assertCountAtLeast(2)
+        assertTrue(composeRule.onAllNodesWithText(operandCell.label).fetchSemanticsNodes().size >= 2)
     }
 
     @Test
