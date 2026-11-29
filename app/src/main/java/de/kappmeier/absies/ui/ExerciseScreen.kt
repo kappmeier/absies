@@ -45,6 +45,11 @@ import de.kappmeier.absies.core.ink.PenAuthor
 import de.kappmeier.absies.core.ink.Stroke as InkStroke
 import kotlin.math.min
 
+/**
+ * The exercise screen: the cell grid with the current exercise, plus the
+ * enlarged cell dialog when a cell is tapped. Everything is laid out in a
+ * logical coordinate system that is scaled to the screen size.
+ */
 @Composable
 fun ExerciseScreen(viewModel: ExerciseViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsState()
@@ -108,6 +113,12 @@ private fun ExerciseTopBar(
     )
 }
 
+/**
+ * Draws the exercise grid: cell borders and printed labels, the stored ink of
+ * each cell, the operator, and the line above the result row. The Canvas draws
+ * in pixels, so strokes and the line use a pixel based scale, while the cell
+ * boxes below use dp offsets with the dp based scale.
+ */
 @Composable
 private fun CellGrid(
     cells: List<Cell>,
@@ -118,8 +129,6 @@ private fun CellGrid(
 ) {
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
-            // The Canvas draws in pixels, so strokes and the line need a pixel based
-            // scale. The cell Boxes below use dp offsets with the dp based scale.
             val scalePx = min(
                 size.width / ExerciseViewModel.LOGICAL_WIDTH,
                 size.height / ExerciseViewModel.LOGICAL_HEIGHT,
@@ -173,6 +182,12 @@ private fun CellGrid(
     }
 }
 
+/**
+ * The enlarged cell the child writes in. The drawing area keeps the cell's
+ * aspect ratio, so strokes render undistorted when drawn into the grid cell.
+ * A cell with a label (an operand digit) shows the digit as a light background
+ * the child can write over.
+ */
 @Composable
 private fun EnlargedCellDialog(
     label: String,
@@ -193,8 +208,6 @@ private fun EnlargedCellDialog(
         },
         text = {
             Column {
-                // Keep the cell's aspect ratio so strokes drawn here render undistorted
-                // when they are drawn into the grid cell later.
                 val maxSize = 240.dp
                 val boxWidth = if (aspectRatio >= 1f) maxSize else maxSize * aspectRatio
                 val boxHeight = if (aspectRatio >= 1f) maxSize / aspectRatio else maxSize
@@ -267,6 +280,10 @@ private fun EnlargedCellDialog(
     )
 }
 
+/**
+ * Draws one stored stroke into its cell. The stroke points are normalized to
+ * 0..1, so they are mapped into the cell rect in canvas pixels here.
+ */
 private fun DrawScope.drawCellStroke(
     stroke: InkStroke,
     color: Color,

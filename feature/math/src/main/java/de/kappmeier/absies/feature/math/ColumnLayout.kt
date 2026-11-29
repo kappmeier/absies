@@ -4,8 +4,19 @@ import de.kappmeier.absies.core.exercise.model.Cell
 import de.kappmeier.absies.core.exercise.model.CellId
 import de.kappmeier.absies.core.exercise.model.CellRole
 
+/**
+ * Lays out a column arithmetic exercise as a grid of cells in logical
+ * coordinates: one row per operand with the digits right aligned, a helper
+ * row for the carries, and the result row below the line.
+ */
 object ColumnLayout {
 
+    /**
+     * Returns all cells of the exercise: operand digit cells (each carrying its
+     * digit as [Cell.label]), helper cells, and result fields. The result row
+     * gets one field more than the widest operand, leaving room for a final
+     * carry. Cell ids are unique within the returned list.
+     */
     fun layout(exercise: MathExercise, width: Float, height: Float): List<Cell> {
         val cells = mutableListOf<Cell>()
         val operandCount = exercise.operands.size

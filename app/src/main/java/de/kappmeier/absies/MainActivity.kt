@@ -7,6 +7,9 @@ import androidx.compose.material3.MaterialTheme
 import dagger.hilt.android.AndroidEntryPoint
 import de.kappmeier.absies.ui.ExerciseScreen
 
+/**
+ * Entry point of the app; hosts the exercise screen.
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

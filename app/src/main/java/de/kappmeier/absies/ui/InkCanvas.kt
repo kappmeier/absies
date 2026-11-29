@@ -19,6 +19,13 @@ import de.kappmeier.absies.core.ink.Point
 import de.kappmeier.absies.core.ink.Stroke as InkStroke
 import de.kappmeier.absies.core.ink.clipToBounds
 
+/**
+ * A canvas that captures pen strokes. Points are normalized to 0..1 of the
+ * canvas size so a stroke can be redrawn at any size. Only the first pointer
+ * is tracked, so a second finger or a resting palm does not add points. A
+ * finished stroke is reported through [onStrokeFinished]; a tap with fewer
+ * than two points is dropped.
+ */
 @Composable
 fun InkCanvas(
     modifier: Modifier = Modifier,
@@ -31,8 +38,6 @@ fun InkCanvas(
         modifier = modifier.pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
-                // Track only the first pointer so a second finger (e.g. a palm resting
-                // on the screen) does not add points to the stroke.
                 val pointerId = down.id
                 val points = mutableListOf<Point>()
                 fun addPoint(x: Float, y: Float, t: Long) {
@@ -57,7 +62,6 @@ fun InkCanvas(
                     }
                     change.consume()
                     if (!change.pressed) {
-                        // The tracked pointer went up - the gesture is complete.
                         if (points.size >= 2) {
                             val stroke = InkStroke(points.toList())
                             currentStroke = stroke

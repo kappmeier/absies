@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
+/**
+ * Everything the exercise screen renders.
+ */
 data class ExerciseUiState(
     val cells: List<Cell>,
     val layersByCell: Map<CellId, List<InkLayer>>,
@@ -29,6 +32,11 @@ data class ExerciseUiState(
     val operator: String,
 )
 
+/**
+ * Holds the current worksheet and the UI state of the exercise screen. Cell
+ * ids are prefixed with the exercise index, so ink stored under a cell id
+ * never shows up in a different exercise.
+ */
 @HiltViewModel
 class ExerciseViewModel @Inject constructor(
     private val inkStore: InkStore,
@@ -55,6 +63,10 @@ class ExerciseViewModel @Inject constructor(
         _uiState.update { it.copy(selectedCellId = cell.id) }
     }
 
+    /**
+     * Adds the finished stroke to the selected cell under the current pen
+     * author. Does nothing when no cell is selected.
+     */
     fun onStrokeFinished(stroke: Stroke) {
         val cellId = _uiState.value.selectedCellId ?: return
         inkStore.addStroke(cellId, _uiState.value.penAuthor, stroke)
@@ -67,6 +79,10 @@ class ExerciseViewModel @Inject constructor(
         _uiState.update { it.copy(selectedCellId = null) }
     }
 
+    /**
+     * Advances to the next exercise and reloads its cells and ink layers.
+     * Does nothing on the last exercise.
+     */
     fun onNextExercise() {
         val nextIndex = _uiState.value.exerciseIndex + 1
         if (nextIndex >= exercises.size) return
@@ -87,6 +103,10 @@ class ExerciseViewModel @Inject constructor(
         _uiState.update { it.copy(penAuthor = author) }
     }
 
+    /**
+     * Clears the current pen author's layer of the selected cell, leaving other
+     * authors' layers untouched. Does nothing when no cell is selected.
+     */
     fun onClearLayer() {
         val cellId = _uiState.value.selectedCellId ?: return
         inkStore.clearLayer(cellId, _uiState.value.penAuthor)
@@ -95,6 +115,10 @@ class ExerciseViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Lays out the exercise and prefixes every cell id with the exercise index,
+     * which is what keeps ink of different exercises apart in the store.
+     */
     private fun layoutOf(exercise: MathExercise, exerciseIndex: Int): List<Cell> =
         ColumnLayout.layout(exercise, LOGICAL_WIDTH, LOGICAL_HEIGHT).map { cell ->
             cell.copy(id = CellId("ex$exerciseIndex-${cell.id.value}"))
@@ -107,8 +131,13 @@ class ExerciseViewModel @Inject constructor(
     }
 
     companion object {
+        /** Logical canvas width the layout is computed in; the screen scales it to the device. */
         const val LOGICAL_WIDTH = 1080f
+
+        /** Logical canvas height the layout is computed in; the screen scales it to the device. */
         const val LOGICAL_HEIGHT = 1600f
+
+        /** How many exercises one worksheet holds. */
         const val WORKSHEET_SIZE = 10
     }
 }

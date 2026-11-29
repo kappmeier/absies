@@ -9,6 +9,10 @@ import de.kappmeier.absies.core.ink.InMemoryInkStore
 import de.kappmeier.absies.feature.math.MathExerciseGenerator
 import javax.inject.Singleton
 
+/**
+ * Provides the app wide singletons: one ink store and one exercise generator
+ * for the whole process.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
