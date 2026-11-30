@@ -1,13 +1,12 @@
-# 0005. Exercise screen, layout, and ink invariants of the minimal app
+# 0005. Exercise screen, layout, and ink invariants
 
 - Status: accepted
 - Date: 2026-11-30
 
 ## Context
 
-The minimal app ships the first working exercise flow: generated column arithmetic, a cell grid,
-tap-to-enlarge cells, and pen input with per-author ink layers. The implementation plan pinned
-several invariants with tests. This record keeps the ones that outlive the feature branch.
+This ADR fixes the exercise flow: generated column arithmetic, cell grid, tap-to-enlarge cells,
+and pen input with per-author ink layers.
 
 ## Decision
 
@@ -34,7 +33,7 @@ several invariants with tests. This record keeps the ones that outlive the featu
 ## Consequences
 
 The grid and the ink canvas stay aligned at any screen size, and ink from one exercise cannot
-leak into the next. The generator guarantees make the exercises safe to hand to children without a
-separate validation pass. Keeping all state in memory keeps the first drop simple; persistence and
-on-device recognition slot in later behind the `InkStore` and `Recognizer` ports without changing
-the exercise flow.
+leak into the next. The generator guarantees to make the exercises safe to hand to children without
+a separate validation pass. Keeping all state in memory keeps the first drop simple; persistence
+and on-device recognition slot in later behind the `InkStore` and `Recognizer` ports without
+changing the exercise flow.
